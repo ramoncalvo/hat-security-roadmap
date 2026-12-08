@@ -1,6 +1,6 @@
 # Roadmap de Ciberseguridad
 
-Guía de progresión por equipos (Blue, Red, Purple y especializaciones) con las certificaciones, metodologías y prácticas más reconocidas de la industria en cada paso.
+Guía completa de progresión por equipos (Blue, Red, Purple y especializaciones) con temario detallado, certificaciones, metodologías y términos de búsqueda para encontrar material de estudio en internet y YouTube.
 
 **Niveles de progresión:**
 
@@ -12,19 +12,81 @@ Guía de progresión por equipos (Blue, Red, Purple y especializaciones) con las
 | **Senior** | 5+ años, referente técnico |
 | **Líder** | Gestión, arquitectura, estrategia |
 
+> 💡 El símbolo 🔍 indica **términos de búsqueda sugeridos** para encontrar material de estudio (la mayoría del contenido de calidad está en inglés).
+
 ---
 
 ## 1. Fundamentos (base común)
 
-Antes de elegir un equipo, todos los caminos comparten la misma base técnica.
+Antes de elegir un equipo, todos los caminos comparten la misma base técnica. Dedícale de 2 a 4 meses según tu punto de partida.
 
-### Habilidades
+### 1.1 Redes
 
-- **Redes:** modelo OSI, TCP/IP, DNS, HTTP/S, subnetting, análisis de tráfico (Wireshark)
-- **Sistemas operativos:** Linux (administración, permisos, logs) y Windows (Active Directory básico, Event Viewer, registro)
-- **Scripting:** Bash, Python, PowerShell
-- **Seguridad básica:** triada CIA, tipos de ataque, criptografía básica (simétrica/asimétrica, hashing, TLS)
-- **Virtualización y laboratorios:** VirtualBox/VMware, Docker, home labs
+**Temas:**
+
+- Modelos OSI y TCP/IP: qué ocurre en cada capa
+- Protocolos clave: TCP vs UDP, DNS, HTTP/S, DHCP, ARP, ICMP, SMB, LDAP, SSH, FTP
+- Puertos y servicios comunes (22, 53, 80, 443, 445, 3389, 389/636...)
+- Direccionamiento IP, subnetting y notación CIDR
+- Análisis de tráfico con **Wireshark** y **tcpdump** (filtros, seguimiento de streams)
+
+🔍 **Busca:** `"networking for cybersecurity full course"`, `"TCP/IP explained"`, `"subnetting practice"`, `"wireshark tutorial for beginners"`, `"common ports to memorize"`
+
+### 1.2 Linux
+
+**Temas:**
+
+- Jerarquía del sistema de archivos (`/etc`, `/var/log`, `/home`, `/proc`)
+- Usuarios, grupos y permisos (`chmod`, `chown`, `sudo`, SUID)
+- Procesos y servicios (`ps`, `top`, `systemctl`, `cron`)
+- Logs del sistema (`/var/log/auth.log`, `syslog`, `journalctl`)
+- Comandos de red (`ss`, `netstat`, `curl`, `dig`)
+- Gestión de paquetes (`apt`/`dnf`) y editores (`vim`/`nano`)
+
+🔍 **Busca:** `"linux for hackers full course"`, `"linux command line crash course"`, `"linux permissions explained"`, `"overthewire bandit"` (juego gratuito para practicar por SSH)
+
+### 1.3 Windows y Active Directory
+
+**Temas:**
+
+- Usuarios, grupos y permisos NTFS
+- Registro de Windows, servicios y tareas programadas
+- Event Viewer y Event IDs de seguridad
+- Active Directory: dominios, OUs, GPOs, autenticación Kerberos vs NTLM
+- PowerShell para administración
+
+🔍 **Busca:** `"active directory full course"`, `"windows for cybersecurity"`, `"windows event logs explained"`, `"active directory home lab setup"`
+
+### 1.4 Scripting
+
+**Temas:**
+
+- **Bash:** pipes, `grep`/`awk`/`sed`, loops y condicionales
+- **Python:** archivos, parsing de logs, `requests`, sockets, automatización
+- **PowerShell:** cmdlets, pipeline de objetos, scripts de administración
+
+🔍 **Busca:** `"python for cybersecurity"`, `"bash scripting full course"`, `"powershell for beginners"`
+
+### 1.5 Conceptos de seguridad
+
+**Temas:**
+
+- Triada CIA y AAA (autenticación, autorización, auditoría)
+- Criptografía: simétrica vs asimétrica, hashing, TLS y certificados
+- Tipos de malware y ataques comunes (phishing, MITM, DoS, SQLi, XSS...)
+- Conceptos de riesgo, amenaza, vulnerabilidad y explotación
+
+🔍 **Busca:** `"cyber security fundamentals course"`, `"cryptography explained simply"`, `"types of cyber attacks explained"`, `"how TLS works"`
+
+### 1.6 Laboratorios
+
+**Temas:**
+
+- VirtualBox / VMware: crear VMs, redes internas y host-only
+- Docker básico para levantar servicios y labs
+- Home lab de seguridad (Windows + Linux + un SIEM gratuito)
+
+🔍 **Busca:** `"cybersecurity home lab"`, `"build a SOC lab at home"`, `"virtualbox networking explained"`
 
 ### Certificaciones
 
@@ -73,6 +135,17 @@ Protege la organización: monitorea, detecta, responde y recupera.
 | L2 (Mid) | SOC Analyst II | Análisis profundo, investigación de incidentes, threat hunting básico |
 | L3 (Senior) | SOC Analyst III | Incidentes complejos, hunting avanzado, mentoría, mejora de detecciones |
 
+**Qué aprender:**
+
+- Cómo funciona un SIEM (Splunk, Microsoft Sentinel, Wazuh/ELK): ingesta, correlación, alertas
+- Fuentes de logs: Windows Event Logs, Sysmon, firewall, proxy, DNS, EDR
+- Event IDs clave de Windows: **4624/4625** (logons), **4688** (creación de proceso), **4698/4702** (tareas programadas), **7045** (servicio instalado), **1102** (borrado de logs)
+- Análisis de phishing: cabeceras de correo, URLs, adjuntos, uso de sandboxes
+- Triage de alertas: falsos positivos, severidad, cuándo escalar
+- Análisis básico de PCAPs
+
+🔍 **Busca:** `"SOC analyst full course free"`, `"splunk tutorial for beginners"`, `"windows event logs for SOC analysts"`, `"phishing email analysis walkthrough"`, `"sysmon explained"`, `"letsdefend SOC path"`
+
 **Certificaciones:**
 
 | Nivel | Certificación | Emisor |
@@ -89,6 +162,17 @@ Protege la organización: monitorea, detecta, responde y recupera.
 
 Respuesta a incidentes y análisis forense digital.
 
+**Qué aprender:**
+
+- Ciclo PICERL en detalle y documentación de incidentes
+- Adquisición y preservación de evidencia: cadena de custodia, imágenes con FTK Imager
+- Artefactos forenses de Windows: MFT, Prefetch, ShimCache, Amcache, hives del registro, artefactos de navegador
+- Forense de memoria con **Volatility**
+- Timeline analysis y triage rápido (KAPE, EZ Tools de Eric Zimmerman)
+- Triage básico de malware (extracción de IOCs, sandboxes)
+
+🔍 **Busca:** `"DFIR full course"`, `"volatility memory forensics tutorial"`, `"windows forensic artifacts explained"`, `"eric zimmerman tools tutorial"`, `"13Cubed DFIR"` (canal de referencia), `"incident response tabletop"`
+
 **Certificaciones:**
 
 | Nivel | Certificación | Emisor |
@@ -102,6 +186,15 @@ Respuesta a incidentes y análisis forense digital.
 
 Búsqueda proactiva de amenazas que evadieron las defensas automáticas.
 
+**Qué aprender:**
+
+- Hunting por hipótesis basado en inteligencia y MITRE ATT&CK
+- IOCs vs TTPs: por qué cazar comportamientos y no solo indicadores
+- Consultas de hunting (KQL en Sentinel, SPL en Splunk), agregaciones y detección de outliers
+- Detección de beaconing, túneles DNS, exfiltración y movimiento lateral
+
+🔍 **Busca:** `"threat hunting full course"`, `"hypothesis driven threat hunting"`, `"threat hunting with KQL"`, `"DNS tunneling detection"`, `"MITRE ATT&CK hunting"`
+
 **Certificaciones:**
 
 | Nivel | Certificación | Emisor |
@@ -112,6 +205,16 @@ Búsqueda proactiva de amenazas que evadieron las defensas automáticas.
 ### 3.4 Detection Engineering
 
 Diseño y mantenimiento de reglas de detección (SIEM, EDR, Sigma/YARA).
+
+**Qué aprender:**
+
+- Ciclo de vida de una detección: inteligencia → lógica → testing → despliegue → tuning
+- **Sigma** (reglas portables entre SIEMs), **YARA** (clasificación de malware), KQL/SPL según plataforma
+- Testing de detecciones con Atomic Red Team
+- Gestión de falsos positivos y métricas (precisión, cobertura ATT&CK)
+- Detection-as-code: versionado de reglas en Git con CI/CD
+
+🔍 **Busca:** `"detection engineering course"`, `"write sigma rules tutorial"`, `"detection as code"`, `"atomic red team walkthrough"`, `"KQL detection rules"`
 
 **Certificaciones:** las de SOC L2/L3 + conocimiento profundo de MITRE ATT&CK, Sigma y telemetría de Windows/Linux. No existe aún una certificación dominante específica; pesan más la experiencia y los labs.
 
@@ -136,6 +239,19 @@ Simula adversarios reales para encontrar debilidades antes que los atacantes.
 
 ### 4.1 Pentester (web / infraestructura)
 
+**Qué aprender:**
+
+- Metodología: reconocimiento → escaneo → enumeración → explotación → post-explotación → reporte
+- OSINT: Google dorks, Shodan, WHOIS, brechas filtradas, redes sociales
+- Escaneo y enumeración: **Nmap** a fondo, enumeración de servicios (SMB, HTTP, SSH, DNS)
+- Explotación: Metasploit, exploits públicos (Exploit-DB), fuerza bruta (Hydra)
+- Web: **OWASP Top 10** (SQLi, XSS, IDOR, SSRF, bypass de autenticación, file upload) con **Burp Suite**
+- Escalada de privilegios en Linux y Windows
+- Pivoting y tunelización básicos
+- Redacción de reportes profesionales (técnico + ejecutivo)
+
+🔍 **Busca:** `"penetration testing full course"`, `"nmap full course"`, `"OSINT tutorial"`, `"linux privilege escalation"`, `"windows privilege escalation"`, `"burp suite full tutorial"`, `"OWASP top 10 hands on"`, `"ippsec walkthrough"` (referencia en walkthroughs)
+
 | Nivel | Certificación | Emisor | Notas |
 |---|---|---|---|
 | Entry | eJPT (Junior Penetration Tester) | INE | Práctica, ideal como primera cert ofensiva |
@@ -145,6 +261,17 @@ Simula adversarios reales para encontrar debilidades antes que los atacantes.
 
 ### 4.2 Active Directory y redes internas
 
+**Qué aprender:**
+
+- Cómo funciona Kerberos (TGT, TGS) y NTLM en profundidad
+- Ataques clásicos: **Kerberoasting**, AS-REP Roasting, Pass-the-Hash/Ticket, DCSync, abuso de delegación y de GPOs
+- **BloodHound** para mapear rutas de ataque en el dominio
+- Movimiento lateral: psexec, WinRM, RDP, WMI
+- Mimikatz y extracción de credenciales
+- Persistencia en dominio y abuso de confianzas
+
+🔍 **Busca:** `"active directory attacks full course"`, `"kerberoasting explained"`, `"bloodhound tutorial"`, `"pass the hash explained"`, `"active directory attack lab"`
+
 | Nivel | Certificación | Emisor |
 |---|---|---|
 | Mid | CRTP (Certified Red Team Professional) | Altered Security |
@@ -152,12 +279,33 @@ Simula adversarios reales para encontrar debilidades antes que los atacantes.
 
 ### 4.3 Red Team Operator (emulación de adversario)
 
+**Qué aprender:**
+
+- Frameworks C2: Cobalt Strike, Mythic, Sliver, Havoc
+- Infraestructura de operaciones: redirectors, dominios categorizados, perfiles de beacon
+- Evasión de AV/EDR (conceptos): ofuscación, inyección, unhooking
+- OPSEC: minimizar huella y evitar atribución
+- Ingeniería social y phishing controlado (GoPhish)
+- Emulación de TTPs de grupos reales con planes públicos (CTID: APT29, FIN6...)
+
+🔍 **Busca:** `"red team operator course"`, `"C2 framework explained"`, `"mythic C2 tutorial"`, `"EDR evasion techniques"`, `"adversary emulation tutorial"`, `"red team infrastructure setup"`
+
 | Nivel | Certificación | Emisor |
 |---|---|---|
 | Senior | CRTO (Certified Red Team Operator) | Zero-Point Security |
 | Senior | OSEP (Experienced Penetration Tester) | OffSec |
 
 ### 4.4 Exploit Development
+
+**Qué aprender:**
+
+- C y punteros, gestión de memoria (stack vs heap)
+- Assembly x86/x64 y depuradores (x64dbg, gdb, WinDbg)
+- Buffer overflows y protecciones modernas (DEP, ASLR, stack canaries) con sus bypasses
+- Fuzzing (AFL++, boofuzz)
+- Desarrollo de shellcode
+
+🔍 **Busca:** `"exploit development for beginners"`, `"buffer overflow walkthrough"`, `"LiveOverflow binary exploitation"` (canal de referencia), `"pwn.college"` (curso gratuito)
 
 | Nivel | Certificación | Emisor |
 |---|---|---|
@@ -186,11 +334,13 @@ Rol puente: usa las técnicas del Red Team (TTPs de MITRE ATT&CK) para validar y
 ### Habilidades y prácticas
 
 - Emulación de adversario (Atomic Red Team, CALDERA)
-- MITRE ATT&CK en profundidad (mapeo de TTPs a detecciones)
+- MITRE ATT&CK en profundidad: tácticas, técnicas, sub-técnicas y data sources
 - **Ciclo de validación continua:** emular TTP → verificar detección → ajustar regla → re-ejecutar (feedback loop Red↔Blue)
 - **Métricas de cobertura:** % de técnicas ATT&CK con detección, tiempo medio de detección (MTTD)
 - **MITRE Engenuity ATT&CK Evaluations:** referencia pública para comparar la capacidad de detección de los EDR del mercado
 - Conocimiento tanto ofensivo como defensivo
+
+🔍 **Busca:** `"purple team exercise example"`, `"atomic red team tutorial"`, `"MITRE caldera tutorial"`, `"ATT&CK navigator tutorial"`, `"detection coverage mapping"`
 
 ### Certificaciones
 
@@ -208,6 +358,16 @@ No existe una certificación dominante exclusiva de Purple Team. La ruta recomen
 
 ### 6.1 Cloud Security
 
+**Qué aprender:**
+
+- IAM en profundidad (roles, políticas, permisos excesivos) — la mayoría de brechas cloud nacen de IAM y misconfiguraciones
+- Modelo de responsabilidad compartida
+- Misconfiguraciones comunes: buckets públicos, metadata SSRF, claves expuestas en código
+- Logging y detección: CloudTrail (AWS), Azure Activity Log / Entra ID, GCP Audit Logs
+- Seguridad en contenedores y Kubernetes (conceptos)
+
+🔍 **Busca:** `"AWS security full course"`, `"AZ-500 full course"`, `"cloud misconfiguration attacks"`, `"IAM explained"`, `"kubernetes security tutorial"`
+
 | Certificación | Emisor | Nivel |
 |---|---|---|
 | AZ-500 (Azure Security Engineer) | Microsoft | Mid |
@@ -220,6 +380,16 @@ No existe una certificación dominante exclusiva de Purple Team. La ruta recomen
 
 ### 6.2 AppSec / DevSecOps
 
+**Qué aprender:**
+
+- OWASP Top 10 y ASVS en profundidad
+- Revisión manual de código (secure code review) por lenguaje
+- SAST/DAST/SCA y su integración en pipelines CI/CD
+- Threat modeling con STRIDE por funcionalidad
+- Gestión de secretos (vaults, detección de secretos en repos)
+
+🔍 **Busca:** `"application security full course"`, `"secure code review tutorial"`, `"threat modeling STRIDE example"`, `"DevSecOps pipeline tutorial"`, `"OWASP ASVS explained"`
+
 | Certificación | Emisor | Nivel |
 |---|---|---|
 | GWAPT (Web Application Penetration Tester) | GIAC | Mid |
@@ -230,6 +400,16 @@ No existe una certificación dominante exclusiva de Purple Team. La ruta recomen
 
 ### 6.3 Threat Intelligence
 
+**Qué aprender:**
+
+- Ciclo de inteligencia completo: dirección → recolección → procesamiento → análisis → difusión
+- Tipos de inteligencia: estratégica, operativa, táctica, técnica
+- IOCs vs TTPs, estándares STIX/TAXII, plataformas MISP y OpenCTI
+- OSINT aplicado a CTI y seguimiento de actores (leer reportes de vendors y The DFIR Report)
+- Atribución y sus límites
+
+🔍 **Busca:** `"cyber threat intelligence full course"`, `"MISP tutorial"`, `"OpenCTI tutorial"`, `"threat actor tracking"`, `"STIX TAXII explained"`
+
 | Certificación | Emisor | Nivel |
 |---|---|---|
 | GCTI (Cyber Threat Intelligence) | GIAC | Mid–Senior |
@@ -238,6 +418,16 @@ No existe una certificación dominante exclusiva de Purple Team. La ruta recomen
 
 ### 6.4 Malware Analysis / Reverse Engineering
 
+**Qué aprender:**
+
+- Setup seguro del laboratorio: VMs aisladas sin red, FLARE-VM + REMnux, INetSim
+- Análisis estático: strings, cabeceras PE, hashes, firmas YARA
+- Análisis dinámico: Procmon, Wireshark, Regshot, sandboxes (ANY.RUN, Hybrid Analysis)
+- Ingeniería inversa básica: assembly, Ghidra, x64dbg
+- Ofuscación y unpacking (conceptos)
+
+🔍 **Busca:** `"malware analysis full course"`, `"FLARE-VM REMnux setup"`, `"Ghidra tutorial"`, `"malware traffic analysis exercises"` (sitio con PCAPs reales), `"ANY.RUN tutorial"`
+
 | Certificación | Emisor | Nivel |
 |---|---|---|
 | GREM (Reverse Engineering Malware) | GIAC | Senior |
@@ -245,6 +435,16 @@ No existe una certificación dominante exclusiva de Purple Team. La ruta recomen
 **Prácticas y frameworks:** análisis estático y dinámico, ejecución en sandboxes y VMs aisladas sin red, reglas YARA para clasificación y detección.
 
 ### 6.5 GRC / Auditoría (White Team)
+
+**Qué aprender:**
+
+- Gestión de riesgo: identificación, análisis (cualitativo y cuantitativo) y tratamiento
+- Frameworks: ISO/IEC 27001 (controles del Anexo A), NIST CSF 2.0, CIS Controls v8
+- Auditoría: evidencia, muestreo, hallazgos y redacción de reportes
+- Cumplimiento: SOC 2, PCI DSS, GDPR / LFPDPPP (México)
+- Redacción de políticas, procedimientos y programas de concienciación
+
+🔍 **Busca:** `"GRC analyst full course"`, `"ISO 27001 implementation course"`, `"NIST CSF 2.0 explained"`, `"risk assessment example"`, `"SOC 2 explained"`
 
 | Certificación | Emisor | Nivel |
 |---|---|---|
@@ -256,6 +456,16 @@ No existe una certificación dominante exclusiva de Purple Team. La ruta recomen
 
 ### 6.6 OT/ICS Security
 
+**Qué aprender:**
+
+- Diferencias IT vs OT: disponibilidad y seguridad física (safety) por encima de confidencialidad
+- Modelo Purdue y segmentación de redes industriales
+- Protocolos industriales: Modbus, DNP3, OPC UA
+- IEC 62443: zonas y conductos
+- Monitoreo pasivo de redes OT
+
+🔍 **Busca:** `"ICS OT security course"`, `"purdue model explained"`, `"IEC 62443 explained"`, `"modbus protocol security"`
+
 | Certificación | Emisor | Nivel |
 |---|---|---|
 | GICSP (Global Industrial Cyber Security Professional) | GIAC | Mid |
@@ -266,6 +476,16 @@ No existe una certificación dominante exclusiva de Purple Team. La ruta recomen
 ---
 
 ## 7. Liderazgo y roles senior
+
+**Qué aprender:**
+
+- Construir y madurar un programa de seguridad (NIST CSF como hoja de ruta)
+- Métricas que importan al negocio: MTTD, MTTR, cobertura, riesgo residual
+- Traducir riesgo técnico a impacto de negocio para la dirección
+- Presupuesto, contratación y gestión de vendors
+- Tabletop exercises y planes de continuidad (BCP/DRP)
+
+🔍 **Busca:** `"security program management"`, `"CISO first 90 days"`, `"tabletop exercise example"`, `"security metrics for executives"`
 
 | Rol | Certificación | Emisor |
 |---|---|---|
@@ -336,9 +556,60 @@ No existe una certificación dominante exclusiva de Purple Team. La ruta recomen
 
 ---
 
+## 10. Recursos para encontrar material de estudio
+
+### Plataformas de práctica
+
+| Plataforma | Enfoque | Costo |
+|---|---|---|
+| TryHackMe | Rutas guiadas (SOC, pentest, fundamentos) | Freemium |
+| Hack The Box + HTB Academy | Máquinas y módulos estructurados | Freemium |
+| LetsDefend | Simulación de SOC e IR | Freemium |
+| Blue Team Labs Online | Detección, forense, hunting | Freemium |
+| CyberDefenders | DFIR y threat intel | Freemium |
+| PortSwigger Web Security Academy | Hacking web (del creador de Burp) | **Gratis** |
+| OverTheWire / PicoCTF | Fundamentos en formato juego | **Gratis** |
+| VulnHub | VMs vulnerables para practicar | **Gratis** |
+| Malware-Traffic-Analysis.net | PCAPs de malware real con ejercicios | **Gratis** |
+| Microsoft Learn | Labs oficiales de SC-200 / AZ-500 | **Gratis** |
+
+### Canales de YouTube
+
+| Canal | Enfoque |
+|---|---|
+| NetworkChuck | Fundamentos de redes y seguridad |
+| John Hammond | CTFs, malware, blue/red team |
+| IppSec | Walkthroughs de Hack The Box (ofensivo) |
+| The Cyber Mentor (TCM) | Pentesting desde cero |
+| LiveOverflow | Explotación y conceptos profundos |
+| 13Cubed | DFIR y forense de memoria |
+| HuskyHacks | Pentest y AD para principiantes |
+| SANS / Black Hat / DEF CON (canales oficiales) | Charlas de conferencias |
+| s4vitar (Hack4u) | Contenido en español, pentesting y AD |
+
+### Documentación oficial de referencia
+
+- **MITRE ATT&CK** (attack.mitre.org) — matriz de TTPs
+- **OWASP** (owasp.org) — Top 10, WSTG, ASVS, Cheat Sheet Series
+- **NIST** — SP 800-61 (IR), SP 800-115 (testing), CSF 2.0
+- **The DFIR Report** (thedfirreport.com) — análisis de intrusiones reales
+- **CISA** (cisa.gov) — avisos y guías
+- **Paul Jerimy's Security Certification Roadmap** — mapa visual actualizado de certificaciones
+
+### Tips de búsqueda
+
+- **Busca en inglés:** hay mucho más material, más actualizado y de mayor profundidad
+- Palabras clave que funcionan: `full course`, `crash course`, `hands on`, `walkthrough`, `explained`, `for beginners`
+- Añade el año para filtrar material desactualizado: `"aws security 2026"`
+- Operadores de Google útiles: `site:youtube.com "sigma rules"`, `filetype:pdf incident response playbook`
+- Combina herramienta + caso de uso: `"sysmon detect powershell"`, `"KQL brute force detection"`, `"nmap smb enumeration"`
+
+---
+
 ## Notas finales
 
 - **Las certificaciones abren puertas, los labs y la experiencia consiguen el trabajo.** Combina cada certificación con práctica en HTB, TryHackMe, Blue Team Labs, LetsDefend o un home lab.
 - **GIAC/SANS es el gold standard técnico**, pero su costo es alto; muchos esperan a que su empleador lo patrocine.
 - **MITRE ATT&CK** es el lenguaje común de todos los equipos: dominarlo beneficia a Blue, Red y Purple por igual.
+- **El inglés técnico es una herramienta más del roadmap:** la gran mayoría de documentación, cursos y reportes se publican primero (o solo) en inglés.
 - Revisa las rutas cada 6–12 meses: el campo cambia rápido (hoy: cloud, identidad, detección basada en IA).
