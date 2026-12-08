@@ -378,6 +378,64 @@ No existe una certificación dominante exclusiva de Purple Team. La ruta recomen
 
 **Prácticas y frameworks:** CIS Benchmarks, CSA Cloud Controls Matrix (CCM), Well-Architected Framework (pilar de seguridad), Zero Trust, herramientas CSPM/CNAPP.
 
+#### Herramientas nativas de seguridad por nube
+
+**AWS:**
+
+| Herramienta | Función |
+|---|---|
+| IAM + IAM Access Analyzer | Identidad, y detección de accesos externos o excesivos |
+| CloudTrail | Auditoría de todas las llamadas a la API |
+| GuardDuty | Detección de amenazas (ML sobre logs) |
+| Security Hub | Postura centralizada de seguridad (CSPM) y cumplimiento |
+| Inspector | Gestión de vulnerabilidades (EC2, ECR, Lambda) |
+| Macie | Descubrimiento de datos sensibles en S3 |
+| Config | Inventario y cumplimiento de configuraciones |
+| Detective | Investigación de incidentes (grafos de relaciones) |
+| WAF + Shield | Protección de aplicaciones web y DDoS |
+| KMS + Secrets Manager | Cifrado y gestión de secretos |
+| Organizations + SCPs | Gobierno multi-cuenta |
+
+**Microsoft Azure / Entra:**
+
+| Herramienta | Función |
+|---|---|
+| Microsoft Entra ID (antes Azure AD) | Identidad: MFA, Conditional Access, PIM |
+| Microsoft Defender for Cloud | CSPM/CNAPP y protección de cargas |
+| Microsoft Sentinel | SIEM + SOAR nativo en la nube |
+| Microsoft Defender XDR | Detección y respuesta unificada (endpoint, identidad, email, apps) |
+| Azure Policy | Gobierno y cumplimiento de configuraciones |
+| Key Vault | Claves, secretos y certificados |
+| Azure Firewall + WAF + DDoS Protection | Protección de red y aplicaciones |
+| Microsoft Purview | Gobierno y clasificación de datos |
+| Azure Monitor / Log Analytics | Telemetría y consultas con KQL |
+
+**Google Cloud (GCP):**
+
+| Herramienta | Función |
+|---|---|
+| Cloud IAM + Policy Analyzer | Identidad y análisis de permisos |
+| Security Command Center | Postura, amenazas y vulnerabilidades centralizadas |
+| Cloud Audit Logs | Registros de auditoría (Admin Activity, Data Access) |
+| Google Security Operations (Chronicle) | SIEM y análisis de amenazas |
+| Cloud Armor | WAF y protección DDoS |
+| VPC Service Controls | Perímetros de seguridad para datos |
+| Cloud KMS + Secret Manager | Cifrado y gestión de secretos |
+| Web Security Scanner | Escaneo de vulnerabilidades en aplicaciones web |
+| Binary Authorization | Despliegue seguro de contenedores |
+| Event Threat Detection | Detección de amenazas en logs (parte de SCC) |
+
+**Open source multi-nube:**
+
+| Herramienta | Función |
+|---|---|
+| Prowler | Auditoría de seguridad y benchmarks CIS (AWS/Azure/GCP) |
+| ScoutSuite | Auditoría de configuración multi-nube |
+| Pacu | Framework de explotación/post-explotación en AWS |
+| Cloudsplaining | Detección de permisos IAM excesivos en AWS |
+
+🔍 **Busca:** `"AWS security services overview"`, `"GuardDuty tutorial"`, `"Security Hub CIS benchmark"`, `"Microsoft Sentinel tutorial"`, `"Defender for Cloud walkthrough"`, `"Entra ID conditional access"`, `"Security Command Center GCP"`, `"Prowler tutorial"`, `"Pacu AWS exploitation"`
+
 ### 6.2 AppSec / DevSecOps
 
 **Qué aprender:**
