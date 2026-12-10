@@ -35,6 +35,20 @@ insegura (modo `vulnerable` / `hardened`) para practicar los temas del roadmap h
 cd lab && cp .env.example .env && docker compose up --build -d   # http://localhost:8080
 ```
 
+### Estado del laboratorio
+
+- ✅ **Verificado end-to-end en local** (dic 2026): los 6 servicios arrancan healthy.
+  En modo `vulnerable` todos los ataques de L1–L6 funcionan (port scan, fuerza bruta,
+  `alg=none`, IDOR, SQLi, SSRF); en modo `hardened` fallan como debe ser (401, `[]`, lockout 429).
+- ✅ **CI operativo**: `ci.yml` corre en cada push que toca `lab/` (terraform fmt/validate
+  en las 3 nubes, sintaxis Python, `docker compose config`).
+- ✅ Variable `ALLOWED_CIDR` ya configurada en los settings del repo.
+- ⏸️ **Pendiente — setup OIDC por nube** (una sola vez por nube, guía en
+  [lab/docs/ci-cd.md](lab/docs/ci-cd.md)):
+  - **AWS** — requiere `awscli` instalado y autenticado
+  - **Azure** — la suscripción debe estar activa (no en estado *Warned*)
+  - **GCP** — usar un proyecto dedicado/desechable para el lab, no uno de producción
+
 ## Características
 
 - 📋 Temario "qué aprender" por cada rol y nivel
