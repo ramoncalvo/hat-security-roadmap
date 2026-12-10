@@ -1,0 +1,48 @@
+# Despliegue on-demand del lab: Actions -> deploy-lab -> Run workflow.
+# Requiere el setup inicial de lab/docs/ci-cd.md (OIDC + bucket de estado).
+name: deploy-lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      cloud:
+        description: Nube destino
+        type: choice
+        required: true
+        options: [aws, azure, gcp]
+      action:
+        description: apply crea/actualiza; destroy elimina todo
+        type: choice
+        options: [apply, destroy]
+        default: apply
+      security_mode:
+        description: Modo de la app
+        type: choice
+        options: [vulnerable, hardened]
+        default: vulnerable
+      open_app_ports:
+        description: Abrir 8001-8005 a 0.0.0.0/0 (INSEGURO, solo para el lab de firewall)
+        type: boolean
+        default: false
+      imdsv2_required:
+        description: (Solo AWS) exigir IMDSv2
+        type: boolean
+        default: true
+      allowed_cidr:
+        description: Tu IP pública /32 (vacío = repo variable ALLOWED_CIDR)
+        type: string
+        default: ""
+
+permissions: read-all
+
+jobs:
+  run:
+    uses: ./.github/workflows/lab-terraform.yml
+    secrets: inherit
+    with:
+      cloud: ${{ inputs.cloud }}
+      action: ${{ inputs.action }}
+      security_mode: ${{ inputs.security_mode }}
+      open_app_ports: ${{ inputs.open_app_ports }}
+      imdsv2_required: ${{ inputs.imdsv2_required }}
+      allowed_cidr: ${{ inputs.allowed_cidr }}

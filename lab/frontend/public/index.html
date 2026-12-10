@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudSec Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>CloudSec Lab</h1>
+    <nav>
+      <button class="tab active" data-tab="login">Login</button>
+      <button class="tab" data-tab="productos">Productos</button>
+      <button class="tab" data-tab="pedidos">Pedidos</button>
+      <button class="tab" data-tab="ssrf">SSRF</button>
+      <button class="tab" data-tab="admin">Admin</button>
+    </nav>
+    <div id="session"></div>
+  </header>
+
+  <main>
+    <!-- Login / registro -->
+    <section id="tab-login" class="panel active">
+      <h2>Autenticación</h2>
+      <div class="card">
+        <input id="login-user" placeholder="usuario (admin / alice / bob)">
+        <input id="login-pass" type="password" placeholder="contraseña (admin123 / alice123 / bob123)">
+        <div class="row">
+          <button id="btn-login">Entrar</button>
+          <button id="btn-register" class="secondary">Registrarse</button>
+          <button id="btn-logout" class="secondary">Salir</button>
+        </div>
+        <pre id="login-out"></pre>
+      </div>
+      <p class="hint">
+        Pistas: en modo vulnerable el registro acepta <code>{"role":"admin"}</code> (mass assignment)
+        y el JWT usa el secreto <code>secret123</code> o ni siquiera firma (alg=none).
+      </p>
+    </section>
+
+    <!-- Productos -->
+    <section id="tab-productos" class="panel">
+      <h2>Catálogo</h2>
+      <div class="card">
+        <div class="row">
+          <input id="search-q" placeholder="buscar producto...">
+          <button id="btn-search">Buscar</button>
+          <button id="btn-products" class="secondary">Listar todo</button>
+        </div>
+        <p class="hint">
+          Prueba SQLi: <code>' UNION SELECT id, flag, note, 0 FROM secrets-- -</code>
+        </p>
+        <div id="products-out"></div>
+      </div>
+    </section>
+
+    <!-- Pedidos -->
+    <section id="tab-pedidos" class="panel">
+      <h2>Pedidos</h2>
+      <div class="card">
+        <div class="row">
+          <input id="order-product" placeholder="id de producto" size="6">
+          <input id="order-qty" placeholder="cantidad" size="4" value="1">
+          <button id="btn-new-order">Crear pedido</button>
+          <button id="btn-my-orders" class="secondary">Ver pedidos</button>
+        </div>
+        <div class="row">
+          <input id="pay-order" placeholder="id de pedido" size="6">
+          <input id="pay-card" placeholder="tarjeta (16 dígitos)" size="18" value="4111111111111111">
+          <input id="pay-cvv" placeholder="cvv" size="4" value="123">
+          <input id="pay-amount" placeholder="monto" size="7" value="99.99">
+          <button id="btn-pay">Pagar</button>
+        </div>
+        <p class="hint">
+          IDOR: pide <code>/api/orders/1</code> con el token de otro usuario.
+          En vulnerable, <code>GET /api/orders</code> lista los pedidos de todos.
+        </p>
+        <pre id="orders-out"></pre>
+      </div>
+    </section>
+
+    <!-- SSRF -->
+    <section id="tab-ssrf" class="panel">
+      <h2>SSRF — /api/catalog/fetch</h2>
+      <div class="card">
+        <div class="row">
+          <input id="ssrf-url" placeholder="http://169.254.169.254/latest/meta-data/" size="60">
+          <button id="btn-ssrf">Fetch</button>
+        </div>
+        <p class="hint">
+          En la nube, apunta al servicio de metadata (IMDS): AWS
+          <code>http://169.254.169.254/latest/meta-data/</code> — incluidas las credenciales IAM
+          temporales en <code>.../iam/security-credentials/</code> si la VM tiene rol asignado.
+        </p>
+        <pre id="ssrf-out"></pre>
+      </div>
+    </section>
+
+    <!-- Admin -->
+    <section id="tab-admin" class="panel">
+      <h2>Administración</h2>
+      <div class="card">
+        <button id="btn-users">Listar todos los usuarios</button>
+        <p class="hint">
+          En vulnerable cualquier token válido puede listar usuarios
+          (Broken Function Level Authorization). En hardened requiere rol admin.
+        </p>
+        <pre id="admin-out"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

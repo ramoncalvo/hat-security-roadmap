@@ -1,0 +1,157 @@
+# Laboratorio de microservicios para prácticas de seguridad en la nube.
+# Todo corre en contenedores: mismo comportamiento en local, AWS EC2, Azure VM y GCP GCE.
+#
+#   docker compose up --build        # levantar todo
+#   docker compose down -v           # destruir y limpiar volúmenes (reset del lab)
+#   docker compose --profile sim run --rm sim port_scan.py   # herramientas de simulación
+
+name: cloudsec-lab
+
+services:
+  # --- Frontend + gateway nginx (única entrada "oficial") ---
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    networks:
+      - edge
+      - internal
+    depends_on:
+      - auth
+      - users
+      - catalog
+      - orders
+      - payments
+
+  # --- Servicios (puertos publicados a propósito para labs de firewall) ---
+  auth:
+    build: ./services/auth
+    restart: unless-stopped
+    environment:
+      SECURITY_MODE: ${SECURITY_MODE:-vulnerable}
+      JWT_SECRET: ${JWT_SECRET:-}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8080}
+    ports:
+      - "8001:8001"
+    volumes:
+      - auth-data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8001/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  users:
+    build: ./services/users
+    restart: unless-stopped
+    environment:
+      SECURITY_MODE: ${SECURITY_MODE:-vulnerable}
+      JWT_SECRET: ${JWT_SECRET:-}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8080}
+    ports:
+      - "8002:8002"
+    volumes:
+      - users-data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8002/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  catalog:
+    build: ./services/catalog
+    restart: unless-stopped
+    environment:
+      SECURITY_MODE: ${SECURITY_MODE:-vulnerable}
+      JWT_SECRET: ${JWT_SECRET:-}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8080}
+      ALLOWED_FETCH_HOSTS: ${ALLOWED_FETCH_HOSTS:-example.com}
+    ports:
+      - "8003:8003"
+    volumes:
+      - catalog-data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8003/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  orders:
+    build: ./services/orders
+    restart: unless-stopped
+    environment:
+      SECURITY_MODE: ${SECURITY_MODE:-vulnerable}
+      JWT_SECRET: ${JWT_SECRET:-}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8080}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-}
+    ports:
+      - "8004:8004"
+    volumes:
+      - orders-data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8004/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  payments:
+    build: ./services/payments
+    restart: unless-stopped
+    environment:
+      SECURITY_MODE: ${SECURITY_MODE:-vulnerable}
+      JWT_SECRET: ${JWT_SECRET:-}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8080}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      ORDERS_URL: http://orders:8004
+    ports:
+      - "8005:8005"
+    volumes:
+      - payments-data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8005/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # --- Herramientas de simulación (perfil aparte: no arrancan con `up`) ---
+  # Uso: docker compose --profile sim run --rm sim <script.py> [args]
+  sim:
+    build: ./simulations
+    profiles: ["sim"]
+    networks:
+      - internal
+
+  # Receptor C2 falso para la simulación de exfiltración
+  c2-receiver:
+    build: ./simulations
+    profiles: ["sim"]
+    command: ["receiver.py", "--port", "9000"]
+    ports:
+      - "9000:9000"
+    networks:
+      - internal
+
+networks:
+  edge:      # expuesta: solo el frontend
+    driver: bridge
+  internal:  # servicios internos
+    driver: bridge
+
+volumes:
+  auth-data:
+  users-data:
+  catalog-data:
+  orders-data:
+  payments-data:

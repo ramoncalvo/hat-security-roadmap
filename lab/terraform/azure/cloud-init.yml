@@ -1,0 +1,28 @@
+#cloud-config
+# Bootstrap de la Azure VM (Ubuntu 22.04): Docker + compose + despliegue de la app.
+# Renderizado por Terraform (templatefile): repo_ref, repo_url, security_mode,
+# jwt_secret, service_token, webhook_secret y admin_username se interpolan al crear la VM.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - git
+
+write_files:
+  - path: /opt/cloudsec-lab.env
+    permissions: "0600"
+    content: |
+      SECURITY_MODE=${security_mode}
+      JWT_SECRET=${jwt_secret}
+      SERVICE_TOKEN=${service_token}
+      WEBHOOK_SECRET=${webhook_secret}
+      FRONTEND_ORIGIN=http://localhost:8080
+      ALLOWED_FETCH_HOSTS=example.com
+
+runcmd:
+  - systemctl enable --now docker
+  - usermod -aG docker ${admin_username}
+  # Despliegue de la app desde git (el repo debe ser público)
+  - git clone --depth 1 --branch ${repo_ref} ${repo_url} /opt/cloudsec-lab || true
+  - cp /opt/cloudsec-lab.env /opt/cloudsec-lab/lab/.env
+  - cd /opt/cloudsec-lab/lab && docker compose up --build -d

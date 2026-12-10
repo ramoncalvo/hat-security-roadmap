@@ -17,6 +17,24 @@ El documento principal es **[roadmap-ciberseguridad.md](roadmap-ciberseguridad.m
 9. **Rutas de progresión** — ejemplos de cero a SOC Analyst, Pentester, Cloud Security y GRC
 10. **Recursos de estudio** — plataformas de práctica, canales de YouTube, documentación oficial y tips de búsqueda
 
+## Laboratorio práctico
+
+**[lab/](lab/)** es una aplicación de microservicios deliberadamente configurable como
+insegura (modo `vulnerable` / `hardened`) para practicar los temas del roadmap haciendo:
+
+- Frontend + gateway nginx, servicio de autenticación JWT y 4 microservicios (users, catalog, orders, payments)
+- Vulnerabilidades intencionales: JWT débil / `alg=none`, IDOR, SQLi, SSRF a metadata, PAN en logs, webhook sin firma
+- Scripts de simulación: escaneo de puertos, fuerza bruta, explotación SSRF, exfiltración, tráfico legítimo
+- 10 labs progresivos (L1–L10) en [lab/README.md](lab/README.md)
+- Despliegue en **AWS, Azure y GCP** con [Terraform](lab/terraform/) (firewall e IMDS como variables)
+  y guías por nube: [AWS](lab/docs/labs-aws.md) · [Azure](lab/docs/labs-azure.md) · [GCP](lab/docs/labs-gcp.md)
+- CI/CD con GitHub Actions: validación en push, despliegue on-demand con OIDC (sin claves en secretos)
+  y destroy nocturno — setup en [lab/docs/ci-cd.md](lab/docs/ci-cd.md)
+
+```bash
+cd lab && cp .env.example .env && docker compose up --build -d   # http://localhost:8080
+```
+
 ## Características
 
 - 📋 Temario "qué aprender" por cada rol y nivel

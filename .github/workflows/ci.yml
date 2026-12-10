@@ -1,0 +1,39 @@
+# CI: validación del lab en cada push/PR. No necesita credenciales de nube.
+name: ci
+
+on:
+  push:
+    paths: ["lab/**", ".github/workflows/ci.yml"]
+  pull_request:
+    paths: ["lab/**"]
+
+permissions: read-all
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Terraform fmt
+        uses: hashicorp/setup-terraform@v3
+
+      - run: terraform fmt -check -recursive lab/terraform
+
+      - name: Terraform validate (aws, azure, gcp)
+        run: |
+          set -e
+          for d in aws azure gcp; do
+            echo "== $d =="
+            (cd lab/terraform/$d && terraform init -backend=false -input=false -no-color && terraform validate -no-color)
+          done
+
+      - name: Sintaxis Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: python -m py_compile lab/services/*/app/main.py lab/simulations/*.py
+
+      - name: docker compose config
+        run: docker compose -f lab/docker-compose.yml config --quiet

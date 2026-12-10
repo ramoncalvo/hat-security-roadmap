@@ -1,0 +1,36 @@
+# Red de seguridad de costos: destruye el lab cada madrugada (06:00 UTC).
+# Solo actúa sobre las nubes que tengan configuradas sus variables (ver lab/docs/ci-cd.md).
+# También se puede lanzar a mano: Actions -> nightly-destroy -> Run workflow.
+name: nightly-destroy
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch: {}
+
+permissions: read-all
+
+jobs:
+  aws:
+    if: vars.AWS_ROLE_ARN != '' && vars.AWS_TF_STATE_BUCKET != ''
+    uses: ./.github/workflows/lab-terraform.yml
+    secrets: inherit
+    with:
+      cloud: aws
+      action: destroy
+
+  azure:
+    if: vars.AZURE_CLIENT_ID != '' && vars.AZURE_TF_STATE_SA != ''
+    uses: ./.github/workflows/lab-terraform.yml
+    secrets: inherit
+    with:
+      cloud: azure
+      action: destroy
+
+  gcp:
+    if: vars.GCP_WIF_PROVIDER != '' && vars.GCP_TF_STATE_BUCKET != ''
+    uses: ./.github/workflows/lab-terraform.yml
+    secrets: inherit
+    with:
+      cloud: gcp
+      action: destroy

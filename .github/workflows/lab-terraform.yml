@@ -1,0 +1,182 @@
+# Workflow REUTILIZABLE: ejecuta terraform apply/destroy en la nube indicada.
+# No se corre directamente; lo invocan deploy.yml y nightly-destroy.yml.
+#
+# Autenticación: OIDC (sin claves guardadas en GitHub). Requiere el setup
+# inicial por nube documentado en lab/docs/ci-cd.md.
+name: lab-terraform (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      cloud:
+        description: aws | azure | gcp
+        type: string
+        required: true
+      action:
+        description: apply | destroy
+        type: string
+        required: true
+      security_mode:
+        description: vulnerable | hardened
+        type: string
+        default: "vulnerable"
+      open_app_ports:
+        description: "true abre 8001-8005 a 0.0.0.0/0 (INSEGURO, lab de firewall)"
+        type: string
+        default: "false"
+      imdsv2_required:
+        description: "(AWS) true exige IMDSv2"
+        type: string
+        default: "true"
+      allowed_cidr:
+        description: Tu IP /32; vacío = repo var ALLOWED_CIDR
+        type: string
+        default: ""
+
+permissions:
+  id-token: write   # OIDC
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Resolver allowed_cidr
+        id: cidr
+        run: |
+          CIDR="${{ inputs.allowed_cidr }}"
+          if [ -z "$CIDR" ]; then CIDR="${{ vars.ALLOWED_CIDR }}"; fi
+          if [ -z "$CIDR" ]; then
+            echo "::error::Define allowed_cidr (input) o el repo variable ALLOWED_CIDR (tu IP pública /32)"
+            exit 1
+          fi
+          echo "cidr=$CIDR" >> "$GITHUB_OUTPUT"
+
+      # --- Autenticación OIDC por nube (sin secretos de larga vida) ---
+      - name: Auth AWS (OIDC)
+        if: inputs.cloud == 'aws'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Auth Azure (OIDC)
+        if: inputs.cloud == 'azure'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Auth GCP (OIDC / Workload Identity Federation)
+        if: inputs.cloud == 'gcp'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      # --- Backend remoto (estado) por nube ---
+      - name: Configurar backend S3
+        if: inputs.cloud == 'aws'
+        working-directory: lab/terraform/aws
+        run: |
+          cat > backend_override.tf <<EOF
+          terraform {
+            backend "s3" {
+              bucket       = "${{ vars.AWS_TF_STATE_BUCKET }}"
+              key          = "cloudsec-lab/aws.tfstate"
+              region       = "${{ vars.AWS_REGION }}"
+              use_lockfile = true
+            }
+          }
+          EOF
+
+      - name: Configurar backend azurerm
+        if: inputs.cloud == 'azure'
+        working-directory: lab/terraform/azure
+        run: |
+          cat > backend_override.tf <<EOF
+          terraform {
+            backend "azurerm" {
+              resource_group_name  = "${{ vars.AZURE_TF_STATE_RG }}"
+              storage_account_name = "${{ vars.AZURE_TF_STATE_SA }}"
+              container_name       = "${{ vars.AZURE_TF_STATE_CONTAINER }}"
+              key                  = "cloudsec-lab/azure.tfstate"
+            }
+          }
+          EOF
+
+      - name: Configurar backend GCS
+        if: inputs.cloud == 'gcp'
+        working-directory: lab/terraform/gcp
+        run: |
+          cat > backend_override.tf <<EOF
+          terraform {
+            backend "gcs" {
+              bucket = "${{ vars.GCP_TF_STATE_BUCKET }}"
+              prefix = "cloudsec-lab/gcp"
+            }
+          }
+          EOF
+
+      - name: terraform init
+        working-directory: lab/terraform/${{ inputs.cloud }}
+        run: terraform init -input=false -no-color
+
+      - name: terraform apply
+        if: inputs.action == 'apply'
+        working-directory: lab/terraform/${{ inputs.cloud }}
+        env:
+          LAB_JWT_SECRET: ${{ secrets.LAB_JWT_SECRET }}
+          LAB_SERVICE_TOKEN: ${{ secrets.LAB_SERVICE_TOKEN }}
+          LAB_WEBHOOK_SECRET: ${{ secrets.LAB_WEBHOOK_SECRET }}
+        run: |
+          ARGS="-auto-approve -input=false -no-color"
+          ARGS="$ARGS -var=allowed_cidr=${{ steps.cidr.outputs.cidr }}"
+          ARGS="$ARGS -var=open_app_ports=${{ inputs.open_app_ports }}"
+          ARGS="$ARGS -var=security_mode=${{ inputs.security_mode }}"
+          ARGS="$ARGS -var=repo_ref=${{ github.ref_name }}"
+          ARGS="$ARGS -var=jwt_secret=$${LAB_JWT_SECRET:-}"
+          ARGS="$ARGS -var=service_token=$${LAB_SERVICE_TOKEN:-}"
+          ARGS="$ARGS -var=webhook_secret=$${LAB_WEBHOOK_SECRET:-}"
+          if [ "${{ inputs.cloud }}" = "aws" ]; then
+            ARGS="$ARGS -var=imdsv2_required=${{ inputs.imdsv2_required }}"
+            if [ -n "${{ vars.AWS_REGION }}" ]; then ARGS="$ARGS -var=aws_region=${{ vars.AWS_REGION }}"; fi
+          fi
+          if [ "${{ inputs.cloud }}" = "gcp" ]; then
+            ARGS="$ARGS -var=project_id=${{ vars.GCP_PROJECT_ID }}"
+          fi
+          terraform apply $ARGS
+
+      - name: terraform destroy
+        if: inputs.action == 'destroy'
+        working-directory: lab/terraform/${{ inputs.cloud }}
+        run: |
+          ARGS="-auto-approve -input=false -no-color -var=allowed_cidr=${{ steps.cidr.outputs.cidr }}"
+          if [ "${{ inputs.cloud }}" = "gcp" ]; then
+            ARGS="$ARGS -var=project_id=${{ vars.GCP_PROJECT_ID }}"
+          fi
+          terraform destroy $ARGS
+
+      - name: Resumen
+        if: inputs.action == 'apply'
+        working-directory: lab/terraform/${{ inputs.cloud }}
+        run: |
+          URL=$(terraform output -raw app_url)
+          {
+            echo "## Lab desplegado (${{ inputs.cloud }})"
+            echo ""
+            echo "- **App:** $URL  (solo accesible desde ${{ steps.cidr.outputs.cidr }})"
+            echo "- **Modo:** ${{ inputs.security_mode }}"
+            echo "- **Puertos 8001-8005 abiertos a Internet:** ${{ inputs.open_app_ports }}"
+            echo ""
+            echo "La VM clona el repo y construye las imágenes al arrancar; si la app no responde aún, espera 2-3 minutos."
+            echo "**Recuerda destruir al terminar** (workflow deploy-lab con action=destroy)."
+          } >> "$GITHUB_STEP_SUMMARY"
